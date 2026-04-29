@@ -24,6 +24,10 @@ typedef enum PAGE_SIZE{
 
 } PAGE_SIZE;
 
+/*
+    This is not how the flags are in the page tables.
+    This enum is used by the kernel to pass the flags to other functions
+*/
 typedef enum PAGE_FLAGS{
     PRESENT = 1 << 0,
     READ_WRITE = 1 << 1,
@@ -33,7 +37,8 @@ typedef enum PAGE_FLAGS{
     ACCESSED = 1 << 5,
     DIRTY = 1 << 6,
     PAGE_ATTRIBUTE_TABLE = 1 << 7,
-    GLOBAL = 1 << 8
+    GLOBAL = 1 << 8,
+    SIZED_PAGE = 1 << 9
 } PAGE_FLAGS;
 
 typedef union PageTableEntry {
@@ -191,6 +196,9 @@ typedef union PageMapLevel4Entry {
 
 
 extern PageMapLevel4Entry plm4[512];
+
+void plm4_entry_init(PageMapLevel4Entry* plm4_entry, PAGE_FLAGS flags, char xd);
+void pdpt_entry_init(PageDirectoryPointerTableEntry* entry, PAGE_FLAGS flags, char xd);
 
 void map_page(uint64_t physical_address, uint64_t virtual_address, PAGE_SIZE page_size, PAGE_FLAGS flags, char xd);
 
