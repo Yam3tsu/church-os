@@ -7,7 +7,7 @@
 #define XSTR(x) STR(x)
 
 #define assert(cond) do{ \
-if(!cond) panic("Assert trigghered in " __FILE__ "at line " XSTR(__LINE__) ": " #cond); \
+if(!cond) panic("Assert trigghered in " __FILE__ " at line " XSTR(__LINE__) ": " #cond); \
 }while(0)
 
 typedef unsigned long long          uint64_t;

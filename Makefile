@@ -19,7 +19,7 @@ loader.bin: loader.asm
 protected.bin: $(OBJS)
 	ld -m elf_i386 -T linker.ld $(OBJS) -o protected.bin
 
-%.o : %.c
+%.o : %.c *.h
 	$(CC) $(CFLAGS) $< -o $@
 
 clean:

@@ -1,7 +1,9 @@
 #include "paging.h"
 #include "protected_allocator.h"
 
-PageMapLevel4Entry plm4[512] = {0};
+#include "io.h"
+
+PageMapLevel4Entry pml4[512] = {0};
 
 
 void map_page(uint64_t physical_address, uint64_t virtual_address, PAGE_SIZE page_size, PAGE_FLAGS flags, char xd){
@@ -24,77 +26,67 @@ void map_page(uint64_t physical_address, uint64_t virtual_address, PAGE_SIZE pag
     }
 }
 
-void plm4_entry_init(PageMapLevel4Entry* plm4_entry, PAGE_FLAGS flags, char xd){
-    plm4_entry->bits.flags_bit.present = (flags & PRESENT) ? 1 : 0;
-    plm4_entry->bits.flags_bit.rw = (flags & READ_WRITE) ? 1 : 0;
-    plm4_entry->bits.flags_bit.us = (flags & USER_SUPERVISOR) ? 1 : 0;
-    plm4_entry->bits.flags_bit.pwt = (flags & WRITE_THROUGH) ? 1 : 0;
-    plm4_entry->bits.flags_bit.pcd = (flags & CACHE_DISABLE) ? 1 : 0;
-    plm4_entry->bits.flags_bit.A = (flags & ACCESSED) ? 1 : 0;
+static uint64_t get_entry_base(uint64_t table, PAGE_TABLE_LEVEL level){
+    if (PAGE_TABLE_PAGE_SIZE(table)){
+        switch (level)
+        {
+        case PML4:
+            panic("PML4 can't have PS bit set!");
+            break;
+        case PDPT:
+            return table & PDPT_SP_BASE_MASK;
+            break;
+        case PDT:
+            return table & PDT_SP_BASE_MASK;
+            break;
+        case PT:
+            return table & PT_BASE_MASK;
+            break;
+        default:
+            return -1;
+            break;
+        }
+    }
+    else
+        return table & PT_BASE_MASK;
+}
 
-    plm4_entry->bits.reserved = 0;
+void pml4_entry_init(PageMapLevel4Entry* pml4_entry, PAGE_FLAGS flags, char xd){
+    assert(!PAGE_TABLE_PRESENT(*pml4_entry) && !PAGE_TABLE_PAGE_SIZE(*pml4_entry));
+    *pml4_entry = 0 | flags | (((uint64_t)xd & 1) << 63);
 
     if ((uint32_t)wilderness & 0xfff != 0)
-        wilderness = (void *)(((uint32_t)wilderness + 0x1000) & ~0xfff);
-
-    plm4_entry->bits.base = (uint32_t)palloc(0x1000) >> 12;
-
-    plm4_entry->bits.xd = xd;
+        wilderness = (void *)( ((uint32_t)wilderness + 0x1000) & ~0xfff );
+    *pml4_entry |= (uint64_t)(uint32_t)palloc(0x1000);
 }
 
 void pdpt_entry_init(PageDirectoryPointerTableEntry* entry, PAGE_FLAGS flags, char xd){
-    if (flags & SIZED_PAGE){
-        entry->sized.flags_bit.ps = 1;
-        entry->sized.flags_bit.present = (flags & PRESENT) ? 1 : 0;
-        entry->sized.flags_bit.rw = (flags & READ_WRITE) ? 1 : 0;
-        entry->sized.flags_bit.us = (flags & USER_SUPERVISOR) ? 1 : 0;
-        entry->sized.flags_bit.pwt = (flags & WRITE_THROUGH) ? 1 : 0;
-        entry->sized.flags_bit.pcd = (flags & CACHE_DISABLE) ? 1 : 0;
-        entry->sized.flags_bit.A = (flags & ACCESSED) ? 1 : 0;
-        entry->sized.flags_bit.D = (flags & DIRTY) ? 1 : 0;
-        entry->sized.flags_bit.G = (flags & GLOBAL) ? 1 : 0;
-        
-        entry->sized.xd = xd;
-        
-        //  default pages will point to 0x0
-        entry->sized.base = 0x0;
-
-    }
-    else{
-        entry->non_sized.flags_bit.ps = 0;
-        entry->non_sized.flags_bit.present = (flags & PRESENT) ? 1 : 0;
-        entry->non_sized.flags_bit.rw = (flags & READ_WRITE) ? 1 : 0;
-        entry->non_sized.flags_bit.us = (flags & USER_SUPERVISOR) ? 1 : 0;
-        entry->non_sized.flags_bit.pwt = (flags & WRITE_THROUGH) ? 1 : 0;
-        entry->non_sized.flags_bit.pcd = (flags & CACHE_DISABLE) ? 1 : 0;
-        entry->non_sized.flags_bit.A = (flags & ACCESSED) ? 1 : 0;
-
-        entry->non_sized.xd = xd;
-        
-        entry->non_sized.base = (uint32_t)palloc(0x1000) >> 12;
+    *entry = 0 | flags | (((uint64_t)xd & 1) << 63);
+    if (!(flags & SIZED_PAGE)){
+        if ((uint32_t)wilderness & 0xfff != 0)
+            wilderness = (void *)( ((uint32_t)wilderness + 0x1000) & ~0xfff );
+        *entry |= (uint64_t)(uint32_t)palloc(0x1000);
     }
 }
 
 void map_page_directory_pointer(uint64_t physical_address, uint64_t virtual_address, PAGE_FLAGS flags, char xd){
-    uint64_t high_bits = virtual_address & 0xffff000000000000;
+    uint64_t high_bits = virtual_address & 0xffff800000000000;
     assert(high_bits == 0ULL || high_bits == 0xffff000000000000ULL);
-    assert(virtual_address & LARGE_MASK == 0);
-    assert(flags & SIZED_PAGE);
+    assert(virtual_address & LARGE_MASK == 0 && physical_address & LARGE_MASK == 0 && flags & SIZED_PAGE);
 
-    short plm4_index = PLM4_INDEX(virtual_address);
+    short pml4_index = PLM4_INDEX(virtual_address);
     short pdpt_index = PDPT_INDEX(virtual_address);
 
-    PageMapLevel4Entry* plm4_entry = &plm4[plm4_index];
-
-    if (plm4_entry->bits.flags_bit.present == 0){
-        plm4_entry_init(plm4_entry, flags, xd);
+    PageMapLevel4Entry* pml4_entry = &pml4[pml4_index];
+    if ((*pml4_entry & PRESENT) == 0){
+        pml4_entry_init(pml4_entry, flags & !SIZED_PAGE, xd);
     }
-    PageDirectoryPointerTableEntry* pdpt_table = (PageDirectoryPointerTableEntry *)(uint32_t)(plm4_entry->bits.base << 12);
+    PageDirectoryPointerTableEntry* pdpt_table = (PageDirectoryPointerTableEntry *)(uint32_t)(get_entry_base(*pml4_entry, PML4));
     PageDirectoryPointerTableEntry* pdpt_entry = &pdpt_table[pdpt_index];
     
-    assert(pdpt_entry->sized.flags_bit.present == 0);
+    assert(PAGE_TABLE_PRESENT(*pdpt_entry) == 0);
     pdpt_entry_init(pdpt_entry, flags, xd);
-    pdpt_entry->sized.base = physical_address >> 30;
+    *pdpt_entry |= physical_address;
 
 
 }
