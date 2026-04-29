@@ -1,0 +1,83 @@
+bits 16
+org 0x7c00
+
+%DEFINE COM1 0x3f8
+%DEFINE COM1LSR 0x3fd
+%DEFINE STACK 0x9000
+
+%DEFINE SECTORS 0x40
+
+_start:
+    mov sp, STACK
+
+    mov ax, HELLO_WORLD
+    call puts
+
+    call load_sector
+    call enter_protect
+
+    jmp $
+
+
+load_sector:
+    mov ah, 0x2
+    mov al, SECTORS
+    xor ch, ch
+    mov cl, 0x2
+    xor dh, dh
+    mov dl, 0x80
+
+    mov bx, 0x1000
+    mov es, bx
+    xor bx, bx
+    int 0x13
+    ret
+
+
+enter_protect:
+    cli
+    lgdt [gdtinfo]
+    
+    mov eax, cr0
+    or al, 1
+    mov cr0, eax
+
+    jmp 0x10:protected
+    
+    protected:
+    bits 32
+
+    mov ax, 0x8
+    mov ds, ax
+    mov ss, ax
+    mov es, ax
+    mov fs, ax
+    mov gs, ax
+
+    mov esp, 0x90000
+    mov esi, 0x10000
+    mov edi, 0x100000
+    mov ecx, 128 * SECTORS
+    rep movsd
+    
+    jmp 0x10:0x100000
+    bits 16
+
+
+%include "io.asm"
+
+HELLO_WORLD db 0xa, "Hello World", 0x0
+
+gdtinfo:
+    dw gdt_end - gdt - 1
+    dd gdt
+
+
+gdt dd 0, 0
+data db 0xff, 0xff, 0x0, 0x0, 0x0, 0b10010011, 0b11001111, 0x0
+; data db 0xff, 0x00, 0x0, 0x0, 0x0, 0b10010011, 0b01000000, 0x0
+code db 0xff, 0xff, 0x0, 0x0, 0x0, 0b10011011, 0b11001111, 0x0
+gdt_end:
+
+times 510-($-$$) db 0
+dw 0xAA55
