@@ -1,5 +1,4 @@
-#define COM1 0x3f8
-#define COM1LSR 0x3fd
+#include "io.h"
 
 void putc(char c){
     __asm__ volatile(
@@ -46,4 +45,26 @@ void gets(char* s, unsigned int size){
             break;
     }
     s[size - 1] = 0x0;
+}
+
+static inline void print_nibble(uint8_t nibble){
+    if (nibble <= 0x9)
+        putc(nibble + '0');
+    else
+        putc(nibble + ('A' - 0xA));
+}
+
+void print_pointer(uint32_t ptr){
+    printf("0x");
+    ptr = __builtin_bswap32(ptr);
+    for (int i = 0;i < 4;i++){
+        char lower_nibble = (char)ptr & 0xf;
+        char higher_nibble = ((char)ptr >> 4) & 0xf;
+        
+        print_nibble(higher_nibble);
+        print_nibble(lower_nibble);
+
+        ptr >>= 8;
+    }
+    putc('\n');
 }

@@ -4,7 +4,7 @@ KERNEL := church_os
 CC := gcc
 CFLAGS := -m32 -ffreestanding -fno-pie -c
 
-OBJS := protected.o io.o paging.o
+OBJS := protected.o io.o paging.o protected_allocator.o globals.o
 SRCS := $(patsubst %.o, %.c, $(OBJS))
 
 
