@@ -12,6 +12,13 @@ SECTIONS
 
     .rodata : {*(.rodata)}
     .data : {*(.data)}
+
+    .padding : {
+        FILL(0);
+        . = NEXT(512) - 1;
+        BYTE(0);
+    }
+
     .bss : {*(.bss)}
 
     . = ALIGN(512);

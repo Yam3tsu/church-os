@@ -5,8 +5,6 @@ org 0x7c00
 %DEFINE COM1LSR 0x3fd
 %DEFINE STACK 0x9000
 
-%DEFINE SECTORS 0x40
-
 %include "real_mode/sectors.inc"
 
 _start:
@@ -15,19 +13,35 @@ _start:
     mov ax, HELLO_WORLD
     call puts
 
-    ; mov ax, PROTECTED_SECTORS
-    ; call printd
-    ; jmp $
+    mov ax, PSECTORS_STRING
+    call printf
 
-    call load_sector
+    mov ax, PROTECTED_SECTORS
+    call printd
+
+    mov ax, 0xa
+    call putc
+
+    mov ax, LSECTORS_STRING
+    call printf
+
+    mov ax, LONG_SECTORS
+    call printd
+
+    mov ax, 0xa
+    call putc
+
+    call load_sectors
     call enter_protect
 
-    jmp $
+    _end:
+    hlt
+    jmp _end
 
 
-load_sector:
+load_sectors:
     mov ah, 0x2
-    mov al, SECTORS
+    mov al, PROTECTED_SECTORS + LONG_SECTORS
     xor ch, ch
     mov cl, 0x2
     xor dh, dh
@@ -60,15 +74,17 @@ enter_protect:
     mov fs, ax
     mov gs, ax
 
+    ; Load Protected Mode code
     mov esp, 0x90000
     mov esi, 0x10000
     mov edi, 0x100000
     mov ecx, 128 * PROTECTED_SECTORS
     rep movsd
 
+    ; Load Long Mode code
     mov esi, 0x10000 + (512 * PROTECTED_SECTORS)
     mov edi, 0x200000
-    mov ecx, 128 * SECTORS
+    mov ecx, 128 * LONG_SECTORS
     rep movsd
     
     jmp 0x10:0x100000
@@ -77,7 +93,9 @@ enter_protect:
 
 %include "real_mode/io.asm"
 
-HELLO_WORLD db 0xa, "Hello World", 0x0
+HELLO_WORLD db 0xa, "Hello Real", 0x0
+PSECTORS_STRING db "Settori protected mode: ", 0x0
+LSECTORS_STRING db "Settori long mode: ", 0x0
 
 gdtinfo:
     dw gdt_end - gdt - 1

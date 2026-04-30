@@ -3,36 +3,59 @@ KERNEL := church_os
 
 CC := gcc
 CFLAGS32 := -m32 -ffreestanding -fno-pie -Iincludes -c
-
-# OBJS := protected.o io.o paging.o protected_allocator.o globals.o switch_to_long_mode.o
+CFLAGS64 := -m64 -ffreestanding -fno-pie -Iincludes -c
 
 OBJ16 := real_mode/loader.o
 
 OBJ32 := protected_mode/protected.o protected_mode/io.o protected_mode/paging.o protected_mode/protected_allocator.o \
 		 protected_mode/globals.o protected_mode/switch_to_long_mode.o
 
+OBJ64 := long_mode/long.o long_mode/io.o long_mode/globals.o
 
 all: $(KERNEL)
 
-$(KERNEL): real_mode/loader.bin protected_mode/kernel32.bin
-	cat real_mode/loader.bin protected_mode/kernel32.bin > $(KERNEL)
+$(KERNEL): real_mode/loader.bin protected_mode/kernel32.bin long_mode/kernel64.bin
+	cat real_mode/loader.bin protected_mode/kernel32.bin long_mode/kernel64.bin > $(KERNEL)
 
-real_mode/sectors.inc: protected_mode/kernel32.bin
+#
+#	REAL MODE
+#
+
+real_mode/sectors.inc: protected_mode/kernel32.bin long_mode/kernel64.bin
 	@PSIZE=$$(stat -c%s protected_mode/kernel32.bin); \
 	PSECTORS=$$(($$PSIZE / 512 + ($$PSIZE % 512 > 0))); \
-	echo "PROTECTED_SECTORS equ $$PSECTORS" > $@
+	LSIZE=$$(stat -c%s long_mode/kernel64.bin); \
+	LSECTORS=$$(($$LSIZE / 512 + ($$LSIZE % 512 > 0))); \
+	echo "PROTECTED_SECTORS equ $$PSECTORS" > $@; \
+	echo "LONG_SECTORS equ $$LSECTORS" >> $@
 
 real_mode/loader.bin: real_mode/loader.asm real_mode/io.asm real_mode/sectors.inc
 	nasm -f bin real_mode/loader.asm -o real_mode/loader.bin
 
+
+#
+#	PROTECTED MODE
+#
+
 protected_mode/switch_to_long_mode.o: protected_mode/switch_to_long_mode.asm
-	nasm -f elf32 protected_mode/switch_to_long_mode.asm -o protected_mode/switch_to_long_mode.o
+	nasm -f elf32 $< -o $@
 
-protected_mode/kernel32.bin: $(OBJ32) linker.ld
-	ld -m elf_i386 -T linker.ld $(OBJ32) -o protected_mode/kernel32.bin
+protected_mode/kernel32.bin: $(OBJ32) protected_mode/linker.ld
+	ld -m elf_i386 -T protected_mode/linker.ld $(OBJ32) -o $@
 
-protected_mode/%.o : protected_mode/%.c protected_mode/*.h
+protected_mode/%.o : protected_mode/%.c protected_mode/*.h includes/*.h
 	$(CC) $(CFLAGS32) $< -o $@
+
+
+#
+#	LONG MODE
+#
+
+long_mode/%.o : long_mode/%.c includes/*.h
+	$(CC) $(CFLAGS64) $< -o $@
+
+long_mode/kernel64.bin: $(OBJ64) long_mode/linker.ld
+	ld -m elf_x86_64 -T long_mode/linker.ld $(OBJ64) -o $@
 
 clean:
 	rm -rf */*.o */*.bin */*.inc $(KERNEL)

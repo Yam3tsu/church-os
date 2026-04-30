@@ -1,5 +1,7 @@
 bits 32
 
+%DEFINE LONG_MODE_CODE 0x200000
+
 extern pml4
 
 section .text
@@ -38,5 +40,5 @@ switch_to_long_mode:
 
 bits 64
 long_mode_init:
-    mov rax, 0xbadc0ffedeadbeef
-    jmp $
+    mov rsp, 0x9000
+    jmp LONG_MODE_CODE
