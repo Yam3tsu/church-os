@@ -20,6 +20,29 @@ __attribute__((naked)) void init(){
 }
 
 
+static void text_editor(){
+    for(;;){
+        char input = getc();
+        putc(input);
+        switch (input)
+        {
+        case '\r':
+            putc('\n');
+            break;
+        
+        case 0x7f:
+            putc('\b');
+            putc(' ');
+            putc('\b');
+            break;
+
+        default:
+            break;
+        }
+    }
+}
+
 int main(){
-    puts("Hello Long C");
+    puts("Welcome to Church OS!");
+    text_editor();
 }

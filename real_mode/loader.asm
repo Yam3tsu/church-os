@@ -93,7 +93,7 @@ enter_protect:
 
 %include "real_mode/io.asm"
 
-HELLO_WORLD db 0xa, "Hello Real", 0x0
+HELLO_WORLD db 0xa, "Welcome to Real Church OS!", 0xa, "Loading Protected Church OS...", 0x0
 PSECTORS_STRING db "Settori protected mode: ", 0x0
 LSECTORS_STRING db "Settori long mode: ", 0x0
 

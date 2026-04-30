@@ -1,7 +1,7 @@
 #ifndef PAGING
 #define PAGING
 
-#include "globals.h"
+#include <globals.h>
 
 #define LARGE_MASK (0x40000000-1)
 #define MEDIUM_MASK (0x400000-1)
@@ -69,84 +69,9 @@ typedef enum PAGE_TABLE_LEVEL{
 
 } PAGE_TABLE_LEVEL;
 
-typedef union PageTableEntry {
-    struct{
-        union{
-            struct{
-                uint64_t present : 1;
-                uint64_t rw : 1;
-                uint64_t us : 1;
-                uint64_t pwt : 1;
-                uint64_t pcd : 1;
-                uint64_t A : 1;
-                uint64_t D : 1;
-                uint64_t pat : 1;
-                uint64_t G : 1;
-            } flags_bit;
 
-            uint64_t flags : 9;
-        };
-        uint64_t avaiable : 3;
-        uint64_t base : 40;
-        uint64_t avaiable_2 : 7;
-        uint64_t protection_key : 4;
-        uint64_t xd : 1;
-    }bits;
-
-    uint64_t raw;
-} PageTableEntry;
-
-typedef union PageDirectoryEntry {
-    struct{
-        union{
-            struct{
-                uint64_t present : 1;
-                uint64_t rw : 1;
-                uint64_t us : 1;
-                uint64_t pwt : 1;
-                uint64_t pcd : 1;
-                uint64_t A : 1;
-                uint64_t avaiable : 1;
-                uint64_t ps : 1;
-            } flags_bit;
-
-            uint64_t flags : 8;
-        };
-        uint64_t avaiable_2 : 4;
-        uint64_t base : 40;
-        uint64_t avaiable_3 : 11;
-        uint64_t xd : 1;
-    }non_sized;
-
-    struct{
-        union{
-            struct{
-                uint64_t present : 1;
-                uint64_t rw : 1;
-                uint64_t us : 1;
-                uint64_t pwt : 1;
-                uint64_t pcd : 1;
-                uint64_t A : 1;
-                uint64_t D : 1;
-                uint64_t ps : 1;
-                uint64_t G : 1;
-            } flags_bit;
-
-            uint64_t flags : 9;
-        };
-        uint64_t avaiable : 3;
-        uint64_t pat : 1;
-        uint64_t reserved : 8;
-        uint64_t base : 31;
-        uint64_t avaiable_2 : 7;
-        uint64_t protection_key : 4;
-        uint64_t xd : 1;
-    }sized;
-
-    uint64_t raw;
-} PageDirectoryEntry;
-
-
+typedef uint64_t PageTableEntry;
+typedef uint64_t PageDirectoryEntry;
 typedef uint64_t PageDirectoryPointerTableEntry;
 typedef uint64_t PageMapLevel4Entry;
 

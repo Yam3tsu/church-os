@@ -10,7 +10,7 @@ OBJ16 := real_mode/loader.o
 OBJ32 := protected_mode/protected.o protected_mode/io.o protected_mode/paging.o protected_mode/protected_allocator.o \
 		 protected_mode/globals.o protected_mode/switch_to_long_mode.o
 
-OBJ64 := long_mode/long.o long_mode/io.o long_mode/globals.o
+OBJ64 := long_mode/long.o long_mode/io.o long_mode/globals.o long_mode/summon.o
 
 all: $(KERNEL)
 
@@ -51,7 +51,7 @@ protected_mode/%.o : protected_mode/%.c protected_mode/*.h includes/*.h
 #	LONG MODE
 #
 
-long_mode/%.o : long_mode/%.c includes/*.h
+long_mode/%.o : long_mode/%.c long_mode/*.h includes/*.h
 	$(CC) $(CFLAGS64) $< -o $@
 
 long_mode/kernel64.bin: $(OBJ64) long_mode/linker.ld
