@@ -2,6 +2,7 @@
 #include "paging.h"
 #include "protected_allocator.h"
 
+extern void switch_to_long_mode();
 
 __attribute__((section(".text.main_protected")))
 int main_protected(){
@@ -13,8 +14,8 @@ int main_protected(){
     printf("PLM4 Address: ");
     print_pointer((uint32_t)pml4);
 
-    printf("Wilderness: ");
-    print_pointer((uint32_t)wilderness);
+    puts("Initializing Long Mode...");
+    switch_to_long_mode();
 
     while(1){
         gets(s, sizeof(s));

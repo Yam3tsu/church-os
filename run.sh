@@ -3,8 +3,8 @@
 #IMAGE=loader.bin
 IMAGE=church_os
 
-# !!! forward all COM1-COM4 to stdio
-qemu-system-i386 \
+# !!! forward COM1 to stdio
+qemu-system-x86_64 \
 	-no-reboot \
 	-nographic \
 	-monitor none \
@@ -13,7 +13,3 @@ qemu-system-i386 \
   	-serial chardev:char0 \
 	-no-reboot \
 	-s
-  	# -serial chardev:char0 \
-  	# -serial chardev:char0 \
-  	# -serial chardev:char0 \
-	# -s 

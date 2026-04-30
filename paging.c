@@ -79,7 +79,7 @@ void map_page_directory_pointer(uint64_t physical_address, uint64_t virtual_addr
 
     PageMapLevel4Entry* pml4_entry = &pml4[pml4_index];
     if ((*pml4_entry & PRESENT) == 0){
-        pml4_entry_init(pml4_entry, flags & !SIZED_PAGE, xd);
+        pml4_entry_init(pml4_entry, flags & ~SIZED_PAGE & ~GLOBAL, xd);
     }
     PageDirectoryPointerTableEntry* pdpt_table = (PageDirectoryPointerTableEntry *)(uint32_t)(get_entry_base(*pml4_entry, PML4));
     PageDirectoryPointerTableEntry* pdpt_entry = &pdpt_table[pdpt_index];
