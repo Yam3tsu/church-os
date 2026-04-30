@@ -2,28 +2,32 @@
 KERNEL := church_os
 
 CC := gcc
-CFLAGS := -m32 -ffreestanding -fno-pie -c
+CFLAGS32 := -m32 -ffreestanding -fno-pie -c
 
-OBJS := protected.o io.o paging.o protected_allocator.o globals.o switch_to_long_mode.o
-SRCS := $(patsubst %.o, %.c, $(OBJS))
+# OBJS := protected.o io.o paging.o protected_allocator.o globals.o switch_to_long_mode.o
+
+OBJ16 := real_mode/loader.o
+
+OBJ32 := protected_mode/protected.o protected_mode/io.o protected_mode/paging.o protected_mode/protected_allocator.o \
+		 protected_mode/globals.o protected_mode/switch_to_long_mode.o
 
 
 all: $(KERNEL)
 
-$(KERNEL): loader.bin protected.bin
-	cat loader.bin protected.bin > $(KERNEL)
+$(KERNEL): real_mode/loader.bin kernel.bin
+	cat real_mode/loader.bin kernel.bin > $(KERNEL)
 
-loader.bin: loader.asm
-	nasm -f bin loader.asm -o loader.bin
+real_mode/loader.bin: real_mode/loader.asm
+	nasm -f bin real_mode/loader.asm -o real_mode/loader.bin
 
-switch_to_long_mode.o: switch_to_long_mode.asm
-	nasm -f elf32 switch_to_long_mode.asm -o switch_to_long_mode.o
+protected_mode/switch_to_long_mode.o: protected_mode/switch_to_long_mode.asm
+	nasm -f elf32 protected_mode/switch_to_long_mode.asm -o protected_mode/switch_to_long_mode.o
 
-protected.bin: $(OBJS)
-	ld -m elf_i386 -T linker.ld $(OBJS) -o protected.bin
+kernel.bin: $(OBJ32)
+	ld -m elf_i386 -T linker.ld $(OBJ32) -o kernel.bin
 
-%.o : %.c *.h
-	$(CC) $(CFLAGS) $< -o $@
+protected_mode/%.o : protected_mode/%.c protected_mode/*.h
+	$(CC) $(CFLAGS32) $< -o $@
 
 clean:
-	rm -rf *.o *.bin $(KERNEL)
+	rm -rf */*.o */*.bin $(KERNEL)

@@ -64,7 +64,7 @@ enter_protect:
     bits 16
 
 
-%include "io.asm"
+%include "real_mode/io.asm"
 
 HELLO_WORLD db 0xa, "Hello World", 0x0
 
