@@ -1,5 +1,5 @@
-#include "globals.h"
-#include "io.h"
+#include <globals.h>
+#include <io.h>
 
 void loop(){
     for(;;){

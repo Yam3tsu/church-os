@@ -1,6 +1,8 @@
 putc:
+    push dx
     mov dx, COM1
     out dx, al
+    pop dx
     ret
 
 
@@ -22,6 +24,31 @@ puts:
     call printf
     mov ax, 0x0a
     call putc
+    ret
+
+printd:
+    mov bl, 10
+    xor dx, dx
+    printd_loop:
+    div bl
+    mov cx, ax
+    mov al, ah
+    and ax, 0xff
+    add ax, '0'
+    push ax
+    inc dx
+    mov ax, cx
+    xor ah, ah
+    test al, al
+    jnz printd_loop
+    
+    printd_print:
+    pop ax
+    call putc
+    dec dx
+    test dx, dx
+    jnz printd_print
+
     ret
 
 

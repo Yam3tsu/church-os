@@ -9,7 +9,7 @@
 extern void putc(char a);
 extern void printf(char* s);
 extern void puts(char* s);
-extern void print_pointer(uint32_t ptr);
+extern void print_pointer(void* ptr);
 
 extern char getc();
 extern void gets(char* s, unsigned int size);

@@ -1,4 +1,4 @@
-#include "io.h"
+#include <io.h>
 
 void putc(char c){
     __asm__ volatile(
@@ -54,17 +54,17 @@ static inline void print_nibble(uint8_t nibble){
         putc(nibble + ('A' - 0xA));
 }
 
-void print_pointer(uint32_t ptr){
+void print_pointer(void* ptr){
     printf("0x");
-    ptr = __builtin_bswap32(ptr);
+    uint32_t addr = __builtin_bswap32((uint32_t)ptr);
     for (int i = 0;i < 4;i++){
-        char lower_nibble = (char)ptr & 0xf;
-        char higher_nibble = ((char)ptr >> 4) & 0xf;
+        char lower_nibble = (char)addr & 0xf;
+        char higher_nibble = ((char)addr >> 4) & 0xf;
         
         print_nibble(higher_nibble);
         print_nibble(lower_nibble);
 
-        ptr >>= 8;
+        addr >>= 8;
     }
     putc('\n');
 }

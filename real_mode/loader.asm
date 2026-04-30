@@ -7,11 +7,17 @@ org 0x7c00
 
 %DEFINE SECTORS 0x40
 
+%include "real_mode/sectors.inc"
+
 _start:
     mov sp, STACK
 
     mov ax, HELLO_WORLD
     call puts
+
+    ; mov ax, PROTECTED_SECTORS
+    ; call printd
+    ; jmp $
 
     call load_sector
     call enter_protect
@@ -57,6 +63,11 @@ enter_protect:
     mov esp, 0x90000
     mov esi, 0x10000
     mov edi, 0x100000
+    mov ecx, 128 * PROTECTED_SECTORS
+    rep movsd
+
+    mov esi, 0x10000 + (512 * PROTECTED_SECTORS)
+    mov edi, 0x200000
     mov ecx, 128 * SECTORS
     rep movsd
     

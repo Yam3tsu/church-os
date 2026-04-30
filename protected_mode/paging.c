@@ -1,7 +1,5 @@
-#include "paging.h"
+#include <paging.h>
 #include "protected_allocator.h"
-
-#include "io.h"
 
 PageMapLevel4Entry pml4[512] = {0};
 
