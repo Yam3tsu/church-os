@@ -10,7 +10,7 @@ OBJ16 := real_mode/loader.o
 OBJ32 := protected_mode/protected.o protected_mode/io.o protected_mode/paging.o protected_mode/protected_allocator.o \
 		 protected_mode/globals.o protected_mode/switch_to_long_mode.o
 
-OBJ64 := long_mode/long.o long_mode/io.o long_mode/globals.o long_mode/summon.o
+OBJ64 := long_mode/long.o long_mode/io.o long_mode/globals.o long_mode/summon.o long_mode/string.o long_mode/paging.o
 
 all: $(KERNEL)
 

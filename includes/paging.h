@@ -7,20 +7,20 @@
 #define MEDIUM_MASK (0x400000-1)
 #define SMALL_MASK (0x1000-1)
 
-#define PAGE_TABLE_ENTRIES 512
-#define PAGE_TABLE_ENTRIES_MASK (PAGE_TABLE_ENTRIES - 1)
+#define PAGE_TABLE_ENTRIES 512ULL
+#define PAGE_TABLE_ENTRIES_MASK (PAGE_TABLE_ENTRIES - 1ULL)
 
 #define PAGE_TABLE_BASE_BITS 52
-#define PAGE_TABLE_BASE_MASK ((0x1ULL << PAGE_TABLE_BASE_BITS) - 1)
+#define PAGE_TABLE_BASE_MASK ((0x1ULL << PAGE_TABLE_BASE_BITS) - 1ULL)
 
 #define PT_BASE_UNUSED_BITS (12)
-#define PT_BASE_MASK ( PAGE_TABLE_BASE_MASK & ~((0x1 << PT_BASE_UNUSED_BITS) - 1))
+#define PT_BASE_MASK ( PAGE_TABLE_BASE_MASK & ~((0x1ULL << PT_BASE_UNUSED_BITS) - 1))
 
 #define PDT_SP_BASE_UNUSED_BITS (PT_BASE_UNUSED_BITS + 9)
-#define PDT_SP_BASE_MASK ( PAGE_TABLE_BASE_MASK & ~((0x1 << PDT_SP_BASE_UNUSED_BITS) - 1) )
+#define PDT_SP_BASE_MASK ( PAGE_TABLE_BASE_MASK & ~((0x1ULL << PDT_SP_BASE_UNUSED_BITS) - 1) )
 
 #define PDPT_SP_BASE_UNUSED_BITS (PDT_SP_BASE_UNUSED_BITS + 9)
-#define PDPT_SP_BASE_MASK ( PAGE_TABLE_BASE_MASK & ~((0x1 << PDPT_SP_BASE_UNUSED_BITS) - 1) )
+#define PDPT_SP_BASE_MASK ( PAGE_TABLE_BASE_MASK & ~((0x1ULL << PDPT_SP_BASE_UNUSED_BITS) - 1) )
 
 #define PLM4_INDEX(address) ( ((address) >> 39) & PAGE_TABLE_ENTRIES_MASK )
 #define PDPT_INDEX(address) ( ((address) >> 30) & PAGE_TABLE_ENTRIES_MASK )
@@ -42,9 +42,9 @@
 
 typedef enum PAGE_SIZE{
 
-    SMALL = 0x1,        // 0x1000       4 KB
-    MEDIUM = 0x2, // 0x400000     4 MB
-    LARGE = 0x3       // 0x40000000   1 GB
+    SMALL = 0x1000,        // 0x1000       4 KB
+    MEDIUM = 0x400000,     // 0x400000     4 MB
+    LARGE = 0x40000000     // 0x40000000   1 GB
 
 } PAGE_SIZE;
 
@@ -77,13 +77,7 @@ typedef uint64_t PageMapLevel4Entry;
 
 extern PageMapLevel4Entry pml4[512];
 
-extern void plm4_entry_init(PageMapLevel4Entry* plm4_entry, PAGE_FLAGS flags, char xd);
-extern void pdpt_entry_init(PageDirectoryPointerTableEntry* entry, PAGE_FLAGS flags, char xd);
-
 extern void map_page(uint64_t physical_address, uint64_t virtual_address, PAGE_SIZE page_size, PAGE_FLAGS flags, char xd);
-
-extern void map_page_table(uint64_t physical_address, uint64_t virtual_address, PAGE_FLAGS flags, char xd);
-extern void map_page_directory(uint64_t physical_address, uint64_t virtual_address, PAGE_FLAGS flags, char xd);
-extern void map_page_directory_pointer(uint64_t physical_address, uint64_t virtual_address, PAGE_FLAGS flags, char xd);
+extern void unmap_page(uint64_t virtual_address);
 
 #endif

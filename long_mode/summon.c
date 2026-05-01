@@ -1,4 +1,5 @@
 #include "summon.h"
+#include <string.h>
 
 __attribute__((aligned(0x1000))) char heap[HEAP_SIZE] = {0};
 heap_daemon_t deamon_cache[0x100] = {0};
@@ -10,6 +11,7 @@ static void* summon_from_wilderness(uint32_t size){
     wildernes += DAEMON_SIZE(size + DAEMON_HEADER_SIZE);
     if (wildernes > heap_end) panic("summon: Heap limit reached");
     result->size = DAEMON_SIZE(size + DAEMON_HEADER_SIZE);
+    memset(&result->mem, 0x0, result->size - DAEMON_HEADER_SIZE);
     return &result->mem;
 }
 
@@ -47,6 +49,7 @@ void* summon_aligned(uint32_t size, uint32_t alignment){
     while ((cursor = cursor->next) != NULL){
          if ( !(((uint64_t)cursor + DAEMON_HEADER_SIZE) & (alignment - 1)) ){
             prev->next = cursor->next;
+            memset(&cursor->mem, 0x0, real_size - DAEMON_HEADER_SIZE);
             return &cursor->mem;
          }
          prev = prev->next;

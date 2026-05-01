@@ -10,7 +10,7 @@ int main_protected(){
     puts("Protected Church OS loaded");
     print_pointer((void*)s);
 
-    map_page_directory_pointer(0x0, 0x0, PRESENT | READ_WRITE | GLOBAL | SIZED_PAGE, 0x0);
+    map_page(0x0, 0x0, LARGE, PRESENT | READ_WRITE | GLOBAL | SIZED_PAGE, 0x0);
     printf("PLM4 Address: ");
     print_pointer((void*)pml4);
 

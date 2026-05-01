@@ -8,7 +8,7 @@ __attribute__((aligned(16))) char stack[STACK_SIZE];
 
 __attribute__((section(".text.init")))
 __attribute__((naked)) void init(){
-    __asm__(
+    __asm__ volatile(
         "mov %0, %%rsp;"
         "call main;"
         "call loop;"
