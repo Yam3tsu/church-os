@@ -39,7 +39,7 @@ void* summon(uint32_t size){
     return &result->mem;
 }
 
-void* summon_aligned(uint32_t size, uint32_t alignment){
+void* summon_aligned(uint32_t size, uint64_t alignment){
     if (alignment & 0xf)
         panic("summon_aligned: alignment is required to be 16 bit alligned");
 

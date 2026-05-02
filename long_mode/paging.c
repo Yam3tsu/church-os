@@ -1,6 +1,4 @@
 #include <paging.h>
-
-#include <paging.h>
 #include "summon.h"
 
 PageMapLevel4Entry pml4[512] __attribute__((aligned(0x1000))) = {0};
@@ -23,13 +21,13 @@ static uint64_t get_entry_base(uint64_t table, PAGE_TABLE_LEVEL level){
             panic("PML4 can't have PS bit set!");
             break;
         case PDPT:
-            return table & PDPT_SP_BASE_MASK;
+            return PHYS_TO_VIRT(table & PDPT_SP_BASE_MASK);
             break;
         case PDT:
-            return table & PDT_SP_BASE_MASK;
+            return PHYS_TO_VIRT(table & PDT_SP_BASE_MASK);
             break;
         case PT:
-            return table & PT_BASE_MASK;
+            return PHYS_TO_VIRT(table & PT_BASE_MASK);
             break;
         default:
             return -1;
@@ -40,21 +38,20 @@ static uint64_t get_entry_base(uint64_t table, PAGE_TABLE_LEVEL level){
 static void pml4_entry_init(PageMapLevel4Entry* pml4_entry, PAGE_FLAGS flags, char xd){
     assert(!PAGE_TABLE_PRESENT(*pml4_entry) && !PAGE_TABLE_PAGE_SIZE(*pml4_entry));
     *pml4_entry = 0 | flags | (((uint64_t)xd & 1) << 63);
-
-    *pml4_entry |= (uint64_t)summon_aligned(0x1000, 0x1000);
+    *pml4_entry |= VIRT_TO_PHYS((uint64_t)summon_aligned(0x1000, 0x1000));
 }
 
 static void pdpt_entry_init(PageDirectoryPointerTableEntry* entry, PAGE_FLAGS flags, char xd){
     *entry = 0 | flags | (((uint64_t)xd & 1) << 63);
     if (!(flags & SIZED_PAGE)){
-        *entry |= (uint64_t)summon_aligned(0x1000, 0x1000);
+        *entry |= VIRT_TO_PHYS((uint64_t)summon_aligned(0x1000, 0x1000));
     }
 }
 
 static void pdt_entry_init(PageDirectoryEntry* entry, PAGE_FLAGS flags, char xd){
     *entry = 0 | flags | (((uint64_t)xd & 1) << 63);
     if (!(flags & SIZED_PAGE)){
-        *entry |= (uint64_t)summon_aligned(0x1000, 0x1000);
+        *entry |= VIRT_TO_PHYS((uint64_t)summon_aligned(0x1000, 0x1000));
     }
 }
 
@@ -174,7 +171,7 @@ static void map_page_table(uint64_t physical_address, uint64_t virtual_address, 
     if(PAGE_TABLE_PAGE_SIZE(*pdt_entry) == 0)
         pdt_entry_init(pdt_entry, flags & ~SIZED_PAGE | READ_WRITE | USER_SUPERVISOR, xd);
 
-    PageTableEntry* pt = (PageDirectoryEntry*)get_entry_base(*pdt_entry, PT);
+    PageTableEntry* pt = (PageTableEntry*)get_entry_base(*pdt_entry, PT);
     PageTableEntry* pt_entry = &pt[pt_index];
     if(PAGE_TABLE_PRESENT(*pt_entry)) pt_entry_delete(pt_entry);
     *pt_entry = physical_address | flags | ( ((uint64_t)xd & 1) << 63);

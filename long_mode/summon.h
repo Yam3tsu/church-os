@@ -37,7 +37,7 @@ struct heap_daemon{
 extern heap_daemon_t deamon_cache[0x100];
 
 extern void* summon(uint32_t size);
-extern void* summon_aligned(uint32_t size, uint32_t mask);
+extern void* summon_aligned(uint32_t size, uint64_t mask);
 extern void exorcise(void* ptr);
 
 #endif

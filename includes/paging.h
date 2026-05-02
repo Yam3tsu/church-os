@@ -37,8 +37,8 @@
 #define PAGE_TABLE_GLOBAL(table) (((table) >> 8) & 0x1)
 #define PAGE_TABLE_XD(table) (((table) >> 63) & (0x1))
 
-
-
+#define VIRT_TO_PHYS(virtual_address) ((virtual_address) - 0xffffffff80000000)
+#define PHYS_TO_VIRT(physical_address) ((physical_address) + 0xffffffff80000000)
 
 typedef enum PAGE_SIZE{
 

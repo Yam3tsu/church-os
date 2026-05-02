@@ -45,5 +45,14 @@ static void text_editor(){
 
 int main(){
     puts("Welcome to Church OS!");
+    
+    /* Initialize and load long mode pml4 */
+    map_page(0x0, 0xffffffff80000000ULL, LARGE, PRESENT | READ_WRITE | GLOBAL | SIZED_PAGE, 0x0);
+    __asm__ volatile(
+        "mov %0, %%cr3;"
+        :
+        : "r"(VIRT_TO_PHYS((uint64_t)pml4))
+    );
+
     text_editor();
 }
