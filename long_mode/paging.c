@@ -102,13 +102,17 @@ static void pdpt_delete(PageDirectoryPointerTableEntry* pdpt){
     exorcise(pdpt);
 }
 
+static inline char is_valid_vaddress(uint64_t virtual_address){
+    uint64_t high_bits = virtual_address >> 47;
+    return (high_bits == 0 || high_bits == 0x1ffff);
+}
+
 static void map_page_directory_pointer(uint64_t physical_address, uint64_t virtual_address, PAGE_FLAGS flags, char xd){
-    uint64_t high_bits = virtual_address & 0xffff800000000000;
-    assert(high_bits == 0ULL || high_bits == 0xffff800000000000ULL);
+    assert(is_valid_vaddress(virtual_address));
     assert((virtual_address & LARGE_MASK) == 0 && (physical_address & LARGE_MASK) == 0 && flags & SIZED_PAGE);
 
-    short pml4_index = PLM4_INDEX(virtual_address);
-    short pdpt_index = PDPT_INDEX(virtual_address);
+    uint16_t pml4_index = PLM4_INDEX(virtual_address);
+    uint16_t pdpt_index = PDPT_INDEX(virtual_address);
 
     PageMapLevel4Entry* pml4_entry = &pml4[pml4_index];
     if ((*pml4_entry & PRESENT) == 0){
@@ -123,13 +127,12 @@ static void map_page_directory_pointer(uint64_t physical_address, uint64_t virtu
 }
 
 static void map_page_directory(uint64_t physical_address, uint64_t virtual_address, PAGE_FLAGS flags, char xd){
-    uint64_t high_bits = virtual_address & 0xffff800000000000;
-    assert(high_bits == 0ULL || high_bits == 0xffff800000000000ULL);
+    assert(is_valid_vaddress(virtual_address));
     assert((virtual_address & MEDIUM_MASK) == 0 && (physical_address & MEDIUM_MASK) == 0 && flags & SIZED_PAGE);
 
-    short pml4_index = PLM4_INDEX(virtual_address);
-    short pdpt_index = PDPT_INDEX(virtual_address);
-    short pdt_index = PDT_INDEX(virtual_address);
+    uint16_t pml4_index = PLM4_INDEX(virtual_address);
+    uint16_t pdpt_index = PDPT_INDEX(virtual_address);
+    uint16_t pdt_index = PDT_INDEX(virtual_address);
 
     PageMapLevel4Entry* pml4_entry = &pml4[pml4_index];
     if ((*pml4_entry & PRESENT) == 0){
@@ -149,14 +152,13 @@ static void map_page_directory(uint64_t physical_address, uint64_t virtual_addre
 }
 
 static void map_page_table(uint64_t physical_address, uint64_t virtual_address, PAGE_FLAGS flags, char xd){
-    uint64_t high_bits = virtual_address & 0xffff800000000000;
-    assert(high_bits == 0ULL || high_bits == 0xffff800000000000ULL);
+    assert(is_valid_vaddress(virtual_address));
     assert((virtual_address & SMALL_MASK) == 0 && (physical_address & SMALL_MASK) == 0);
 
-    short pml4_index = PLM4_INDEX(virtual_address);
-    short pdpt_index = PDPT_INDEX(virtual_address);
-    short pdt_index = PDT_INDEX(virtual_address);
-    short pt_index = PT_INDEX(virtual_address);
+    uint16_t pml4_index = PLM4_INDEX(virtual_address);
+    uint16_t pdpt_index = PDPT_INDEX(virtual_address);
+    uint16_t pdt_index = PDT_INDEX(virtual_address);
+    uint16_t pt_index = PT_INDEX(virtual_address);
 
     PageMapLevel4Entry* pml4_entry = &pml4[pml4_index];
     if ((*pml4_entry & PRESENT) == 0)
@@ -203,10 +205,10 @@ void map_page(uint64_t physical_address, uint64_t virtual_address, PAGE_SIZE pag
 
 
 void unmap_page(uint64_t virtual_address){
-    short pml4_index = PLM4_INDEX(virtual_address);
-    short pdpt_index = PDPT_INDEX(virtual_address);
-    short pdt_index = PDT_INDEX(virtual_address);
-    short pt_index = PT_INDEX(virtual_address);
+    uint16_t pml4_index = PLM4_INDEX(virtual_address);
+    uint16_t pdpt_index = PDPT_INDEX(virtual_address);
+    uint16_t pdt_index = PDT_INDEX(virtual_address);
+    uint16_t pt_index = PT_INDEX(virtual_address);
 
     PageMapLevel4Entry* pml4_entry = &pml4[pml4_index];
     assert(PAGE_TABLE_PRESENT(*pml4_entry));

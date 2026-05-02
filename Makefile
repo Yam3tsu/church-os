@@ -3,7 +3,7 @@ KERNEL := church_os
 
 CC := gcc
 CFLAGS32 := -m32 -ffreestanding -fno-pie -Iincludes -c
-CFLAGS64 := -m64 -ffreestanding -fno-pie -Iincludes -c
+CFLAGS64 := -m64 -mcmodel=kernel -ffreestanding -fno-pie -Iincludes -c
 
 OBJ16 := real_mode/loader.o
 

@@ -1,6 +1,6 @@
 bits 32
 
-%DEFINE LONG_MODE_CODE 0x200000
+%DEFINE LONG_MODE_CODE 0xffffffff80200000
 
 extern pml4
 

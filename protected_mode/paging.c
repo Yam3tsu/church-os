@@ -47,13 +47,12 @@ static void pdpt_entry_init(PageDirectoryPointerTableEntry* entry, PAGE_FLAGS fl
 }
 
 static void map_page_directory_pointer(uint64_t physical_address, uint64_t virtual_address, PAGE_FLAGS flags, char xd){
-    uint64_t high_bits = virtual_address & 0xffff800000000000;
-    assert(high_bits == 0ULL || high_bits == 0xffff000000000000ULL);
-    assert(virtual_address & LARGE_MASK == 0 && physical_address & LARGE_MASK == 0 && flags & SIZED_PAGE);
+    uint64_t high_bits = virtual_address >> 47;
+    assert(high_bits == 0 || high_bits == 0x1ffff);
+    assert((virtual_address & LARGE_MASK) == 0 && (physical_address & LARGE_MASK) == 0 && flags & SIZED_PAGE);
 
-    short pml4_index = PLM4_INDEX(virtual_address);
-    short pdpt_index = PDPT_INDEX(virtual_address);
-
+    uint16_t pml4_index = PLM4_INDEX(virtual_address);
+    uint16_t pdpt_index = PDPT_INDEX(virtual_address);
     PageMapLevel4Entry* pml4_entry = &pml4[pml4_index];
     if ((*pml4_entry & PRESENT) == 0){
         pml4_entry_init(pml4_entry, flags & ~SIZED_PAGE, xd);

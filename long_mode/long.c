@@ -1,5 +1,6 @@
 #include <io.h>
 #include <globals.h>
+#include <paging.h>
 
 #define STACK_SIZE 0x8000
 
