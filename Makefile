@@ -10,7 +10,9 @@ OBJ16 := real_mode/loader.o
 OBJ32 := protected_mode/protected.o protected_mode/io.o protected_mode/paging.o protected_mode/protected_allocator.o \
 		 protected_mode/globals.o protected_mode/switch_to_long_mode.o
 
-OBJ64 := long_mode/long.o long_mode/io.o long_mode/globals.o long_mode/summon.o long_mode/string.o long_mode/paging.o
+OBJ64 := long_mode/long.o long_mode/io.o long_mode/globals.o long_mode/summon.o long_mode/string.o \
+		 long_mode/paging.o long_mode/interrupts.o long_mode/interrupt_stabs.o long_mode/keyboard_handler.o
+
 
 all: $(KERNEL)
 
@@ -54,6 +56,10 @@ protected_mode/%.o : protected_mode/%.c protected_mode/*.h includes/*.h
 #
 #	LONG MODE
 #
+
+long_mode/interrupt_stabs.o : long_mode/interrupt_stabs.asm
+	@nasm -f elf64 $< -o $@
+	@echo "AS $@"
 
 long_mode/%.o : long_mode/%.c long_mode/*.h includes/*.h
 	@$(CC) $(CFLAGS64) $< -o $@

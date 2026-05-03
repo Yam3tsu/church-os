@@ -3,6 +3,9 @@
 
 #define NULL 0
 
+#define true 1
+#define false 0
+
 #define STR(x) #x
 #define XSTR(x) STR(x)
 
@@ -23,5 +26,29 @@ typedef char                        int8_t;
 
 extern void panic(char* s);
 extern void loop();
+
+static inline void out(uint16_t port, uint8_t value){
+    __asm__ volatile(
+        "outb %b0, %w1"
+        :
+        : "a"(value), "Nd"(port)
+        : "memory"
+    );
+}
+
+static inline uint8_t in(uint16_t port){
+    uint8_t result;
+    __asm__ volatile (
+        "inb %w1, %b0"
+        : "=a"(result)
+        : "Nd"(port)
+        : "memory"
+    );
+    return result;
+}
+
+static inline void io_wait(){
+    out(0x80, 0x0);
+}
 
 #endif

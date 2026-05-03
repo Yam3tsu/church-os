@@ -8,7 +8,7 @@ void putc(char c){
     );
 }
 
-void printf(char* s){
+void printf(char* s, ...){
     while (*s != 0){
         putc(*(s++));
     }
