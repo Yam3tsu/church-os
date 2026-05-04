@@ -5,6 +5,8 @@
 gate_descriptor_t idt[IDT_ENTRIES] __attribute__((aligned(0x10))) = {0};
 idt_descriptor_t idt_descriptor = {0};
 
+char page_faulted = false;
+
 void interrupt_handler(interrupt_frame_t* interrupt_frame){
     uint8_t int_number = interrupt_frame->interrupt_number;
 
@@ -17,7 +19,15 @@ void interrupt_handler(interrupt_frame_t* interrupt_frame){
 
     case INTERRUPT_TIMER:
         break;
-    
+
+    case INTERRUPT_PAGE_FAULT:{
+        if (!page_faulted)
+            puts("Page faultato :(");
+        page_faulted = true;
+
+        break;
+    }
+
     default:
         printf("Triggherato interrupt numero %d\nRIP: %p\n", int_number, interrupt_frame->rip);
         break;

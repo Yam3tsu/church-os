@@ -4,7 +4,7 @@
 #include <globals.h>
 
 #define LARGE_MASK (0x40000000-1)
-#define MEDIUM_MASK (0x400000-1)
+#define MEDIUM_MASK (0x200000-1)
 #define SMALL_MASK (0x1000-1)
 
 #define PAGE_TABLE_ENTRIES 512ULL
@@ -43,7 +43,7 @@
 typedef enum PAGE_SIZE{
 
     SMALL = 0x1000,        // 0x1000       4 KB
-    MEDIUM = 0x400000,     // 0x400000     4 MB
+    MEDIUM = 0x200000,     // 0x200000     2 MB
     LARGE = 0x40000000     // 0x40000000   1 GB
 
 } PAGE_SIZE;

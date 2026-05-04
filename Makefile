@@ -11,7 +11,8 @@ OBJ32 := protected_mode/protected.o protected_mode/io.o protected_mode/paging.o 
 		 protected_mode/globals.o protected_mode/switch_to_long_mode.o
 
 OBJ64 := long_mode/long.o long_mode/io.o long_mode/globals.o long_mode/summon.o long_mode/string.o \
-		 long_mode/paging.o long_mode/interrupts.o long_mode/interrupt_stabs.o long_mode/keyboard_handler.o
+		 long_mode/paging.o long_mode/interrupts.o long_mode/interrupt_stabs.o long_mode/keyboard_handler.o \
+		 long_mode/graphics.o
 
 
 all: $(KERNEL)
@@ -31,9 +32,9 @@ real_mode/sectors.inc: protected_mode/kernel32.bin long_mode/kernel64.bin
 	echo "PROTECTED_SECTORS equ $$PSECTORS" > $@; \
 	echo "LONG_SECTORS equ $$LSECTORS" >> $@
 
-real_mode/loader.bin: real_mode/loader.asm real_mode/io.asm real_mode/sectors.inc
+real_mode/loader.bin: real_mode/loader.asm real_mode/io.asm real_mode/vesa_information.asm real_mode/sectors.inc
 	@nasm -f bin real_mode/loader.asm -o real_mode/loader.bin
-	@echo "LD $@"
+	@echo "AS $@"
 
 
 #

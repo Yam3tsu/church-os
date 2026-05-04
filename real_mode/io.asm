@@ -7,6 +7,8 @@ putc:
 
 
 printf:
+    push ax
+    push di
     mov di, ax
 
     printf_loop:
@@ -18,6 +20,8 @@ printf:
     jmp printf_loop
 
     printf_end:
+    pop di
+    pop ax
     ret
 
 puts:
@@ -27,30 +31,81 @@ puts:
     ret
 
 printd:
-    mov bl, 10
+    push ax
+    push bx
+    push cx
+    push dx
+    push di
+
+    mov bx, 10
     xor dx, dx
+    xor di, di
     printd_loop:
-    div bl
+    div bx
     mov cx, ax
-    mov al, ah
+    
+    mov ax, dx
     and ax, 0xff
     add ax, '0'
     push ax
-    inc dx
+
     mov ax, cx
-    xor ah, ah
-    test al, al
+    xor dx, dx
+    inc di
+
+    test ax, ax
     jnz printd_loop
     
     printd_print:
     pop ax
     call putc
-    dec dx
-    test dx, dx
+    dec di
+    test di, di
     jnz printd_print
 
+    pop di
+    pop dx
+    pop cx
+    pop bx
+    pop ax
     ret
 
+printx:
+    push ax
+    push bx
+    push cx
+    mov bx, ax
+    xor cx, cx
+    printx_loop:
+        mov ax, bx
+        and ax, 0xf
+        cmp ax, 0x9
+        ja printx_letter
+        
+        add ax, '0'
+        push ax
+        jmp printx_check_loop
+
+        printx_letter:
+        add ax, 0x37
+        push ax
+
+        printx_check_loop:
+        inc cx
+        shr bx, 4
+        test bx, bx
+        jnz printx_loop
+
+    printx_print:
+        pop ax
+        call putc
+        dec cx
+        test cx, cx
+        jnz printx_print
+    pop cx
+    pop bx
+    pop ax
+    ret
 
 getc:
     getc_loop:

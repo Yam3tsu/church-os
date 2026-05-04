@@ -1,0 +1,19 @@
+#include "graphics.h"
+#include <io.h>
+
+vga_mode_information_t* vga_mode_information = (vga_mode_information_t*)VGA_MODE_INFORMATION;
+uint16_t graphic_pitch = 0;
+uint32_t* graphic_buffer = (uint32_t*)GRAPHIC_BUFFER_ADDRESS;
+
+void init_graphic(){
+    uint32_t graphic_physical_buffer = vga_mode_information->video_buffer;
+    printf("Graphic physical buffer: 0x%x\n", graphic_physical_buffer);
+    graphic_pitch = vga_mode_information->bytes_per_scan / 4;
+
+    map_page((uint64_t)graphic_physical_buffer, GRAPHIC_BUFFER_ADDRESS, MEDIUM, PRESENT | READ_WRITE | GLOBAL | SIZED_PAGE | USER_SUPERVISOR, 0x0);
+    map_page((uint64_t)graphic_physical_buffer + MEDIUM, GRAPHIC_BUFFER_ADDRESS + MEDIUM, MEDIUM, PRESENT | READ_WRITE | GLOBAL | SIZED_PAGE | USER_SUPERVISOR, 0x0);
+}
+
+void put_pixel(uint32_t rgb, uint32_t x, uint32_t y){
+    graphic_buffer[x + y * graphic_pitch] = rgb;
+}

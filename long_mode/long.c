@@ -2,6 +2,7 @@
 #include <globals.h>
 #include <paging.h>
 #include "interrupts.h"
+#include "graphics.h"
 
 #define STACK_SIZE 0x8000
 
@@ -78,5 +79,10 @@ int main(){
         : "m"(idt_descriptor)
     );
 
+
+    init_graphic();
+    printf("Pitch: %d\nGraphic buffer: %p\n", graphic_pitch, graphic_buffer);
+    
+    put_pixel(0x00FFFFFF, 50, 50);
     text_editor();
 }

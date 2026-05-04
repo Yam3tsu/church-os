@@ -9,6 +9,9 @@
 #define STR(x) #x
 #define XSTR(x) STR(x)
 
+#define offsetof(st, m) \
+    ((uint32_t)&(((st*)0)->m))
+
 #define assert(cond) do{ \
 if(!(cond)) panic("Assert trigghered in " __FILE__ " at line " XSTR(__LINE__) ": " #cond); \
 }while(0)

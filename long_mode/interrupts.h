@@ -32,6 +32,7 @@
 
 #define INTERRUPT_TIMER 0x20
 #define INTERRUPT_KEYBOARD 0x21
+#define INTERRUPT_PAGE_FAULT 14
 
 typedef struct __attribute__((packed)) idt_descriptor_t{
     uint16_t size;
