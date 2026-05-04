@@ -16,6 +16,12 @@
 if(!(cond)) panic("Assert trigghered in " __FILE__ " at line " XSTR(__LINE__) ": " #cond); \
 }while(0)
 
+#define CR0_EM (1 << 2)
+#define CR0_MP (1 << 1)
+
+#define CR4_OSFXSR (1 << 9)
+#define CR4_OSXMMEXCPT (1 << 10)
+
 typedef unsigned long long          uint64_t;
 typedef unsigned int                uint32_t;
 typedef unsigned short              uint16_t;
@@ -83,5 +89,10 @@ static inline void io_wait(){
 }
 
 
+extern uint64_t read_cr0();
+extern void write_cr0(uint64_t cr0);
+
+extern uint64_t read_cr4();
+extern void write_cr4(uint64_t cr4);
 
 #endif
