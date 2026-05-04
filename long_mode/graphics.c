@@ -30,8 +30,6 @@ void put_pixel(uint32_t rgb, uint32_t x, uint32_t y){
 void put_block(uint32_t rgb, uint32_t x, uint32_t y, uint32_t width, uint32_t heigth){
     for (int i = 0;i < heigth;i++){
         uint32_t* raw = &graphic_buffer[x + (y + i) * graphic_pitch];
-        for (int j = 0;j < width;j++){
-            raw[j] = rgb;
-        }
+        memset32(raw, rgb, width);
     }
 }
