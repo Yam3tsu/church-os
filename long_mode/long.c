@@ -8,12 +8,7 @@
 
 #define STACK_SIZE 0x8000
 
-extern uint8_t _kernel_start;
-extern uint8_t _kernel_end;
-extern uint8_t _boot_start;
-extern uint8_t _boot_end;
-
-__attribute__((section(".boot_data.stack")))
+__attribute__((section(".boot_bss.stack")))
 __attribute__((aligned(16))) char stack[STACK_SIZE];
 
 struct __attribute__((packed)) gdt_descriptor {
@@ -58,14 +53,6 @@ static void text_editor(){
     }
 }
 
-__attribute__((section(".boot_text.load_kernel")))
-static void load_kernel(){
-    uint64_t kernel_size = (uint64_t)&_kernel_end - (uint64_t)&_kernel_start;
-    uint64_t boot_size = (uint64_t)&_boot_end - (uint64_t)&_boot_start;
-    uint64_t boot_sectors = boot_size / 512;
-    uint64_t kernel_sectors = (kernel_size / 512) + (kernel_size % 512 ? 1 : 0);
-    pata_read(10 + boot_sectors, kernel_sectors, &_kernel_start);
-}
 
 __attribute__((section(".boot_text.main")))
 int main(){
@@ -97,6 +84,8 @@ int main(){
         : "m"(idt_descriptor)
     );
 
+    uint64_t boot_size = (uint64_t)&_boot_end - (uint64_t)&_boot_start;
+    printf("Boot sectors: %d\n", (boot_size / 512) + ((boot_size % 512) ? 1 : 0)  );
 
     init_graphic();
     printf("Resolution: %dx%d\n", graphic_width, graphic_heigth);

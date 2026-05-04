@@ -17,6 +17,7 @@ SECTIONS
     }
     _boot_end = .;
 
+
     _kernel_start = .;
     .text : {
         *(.text)
@@ -26,6 +27,9 @@ SECTIONS
     .data : {*(.data)}
     _kernel_end = .;
     .bss : {*(.bss)}
-
+    
+    .boot_bss : {
+        *(.boot_bss.*)
+    }
     . = ALIGN(512);
 }

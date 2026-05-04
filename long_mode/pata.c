@@ -1,5 +1,8 @@
 #include "pata.h"
 
+__attribute__((section(".boot_bss.pata.kernel_last_sector")))
+uint32_t kernel_last_sector = 0;
+
 __attribute__((section(".boot_text.pata.pata_read")))
 void pata_read(uint64_t start_sector, uint16_t sectors_count, void* buffer){
 
@@ -29,4 +32,14 @@ void pata_read(uint64_t start_sector, uint16_t sectors_count, void* buffer){
             ((uint16_t *)buffer)[j + (i * 512 / 2)] = inw(PATA_DATA_REGISTER);
         }
     }
+}
+
+__attribute__((section(".boot_text.load_kernel")))
+void load_kernel(){
+    uint64_t kernel_size = (uint64_t)&_kernel_end - (uint64_t)&_kernel_start;
+    uint64_t boot_size = (uint64_t)&_boot_end - (uint64_t)&_boot_start;
+    uint64_t boot_sectors = boot_size / 512;
+    uint64_t kernel_sectors = (kernel_size / 512) + (kernel_size % 512 ? 1 : 0);
+    kernel_last_sector = REAL_MODE_SECTORS + PROTECTED_MODE_SECTORS + boot_sectors + kernel_sectors;
+    pata_read(REAL_MODE_SECTORS + PROTECTED_MODE_SECTORS + boot_sectors, kernel_sectors, &_kernel_start);
 }

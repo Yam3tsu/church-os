@@ -21,7 +21,17 @@
 
 #define PATA_READ_COMMAND_48 0x24
 
+#define REAL_MODE_SECTORS 0x3
+#define PROTECTED_MODE_SECTORS 0x7
+
+extern uint8_t _kernel_start;
+extern uint8_t _kernel_end;
+extern uint8_t _boot_start;
+extern uint8_t _boot_end;
+
+extern uint32_t kernel_last_sector;
 
 extern void pata_read(uint64_t start_sector, uint16_t sectors_count, void* buffer);
+extern void load_kernel();
 
 #endif
