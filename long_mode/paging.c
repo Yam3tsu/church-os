@@ -113,7 +113,7 @@ static void map_page_directory_pointer(uint64_t physical_address, uint64_t virtu
 
     PageMapLevel4Entry* pml4_entry = &pml4[pml4_index];
     if ((*pml4_entry & PRESENT) == 0){
-        pml4_entry_init(pml4_entry, flags & ~SIZED_PAGE | READ_WRITE | USER_SUPERVISOR, xd);
+        pml4_entry_init(pml4_entry, flags & ~SIZED_PAGE & ~PAT_SIZED | READ_WRITE | USER_SUPERVISOR, xd);
     }
     PageDirectoryPointerTableEntry* pdpt_table = (PageDirectoryPointerTableEntry *)(get_entry_base(*pml4_entry, PML4));
     PageDirectoryPointerTableEntry* pdpt_entry = &pdpt_table[pdpt_index];
@@ -133,12 +133,12 @@ static void map_page_directory(uint64_t physical_address, uint64_t virtual_addre
 
     PageMapLevel4Entry* pml4_entry = &pml4[pml4_index];
     if ((*pml4_entry & PRESENT) == 0){
-        pml4_entry_init(pml4_entry, flags & ~SIZED_PAGE | READ_WRITE | USER_SUPERVISOR, xd);
+        pml4_entry_init(pml4_entry, flags & ~SIZED_PAGE & ~PAT_SIZED | READ_WRITE | USER_SUPERVISOR, xd);
     }
     PageDirectoryPointerTableEntry* pdpt_table = (PageDirectoryPointerTableEntry *)(get_entry_base(*pml4_entry, PML4));
     PageDirectoryPointerTableEntry* pdpt_entry = &pdpt_table[pdpt_index];
     if(PAGE_TABLE_PRESENT(*pdpt_entry) == 0)
-        pdpt_entry_init(pdpt_entry, flags & ~SIZED_PAGE | READ_WRITE | USER_SUPERVISOR, xd);
+        pdpt_entry_init(pdpt_entry, flags & ~SIZED_PAGE & ~PAT_SIZED | READ_WRITE | USER_SUPERVISOR, xd);
     
     PageDirectoryEntry* pdt_table = (PageDirectoryEntry*)get_entry_base(*pdpt_entry, PDPT);
     PageDirectoryEntry* pdt_entry = &pdt_table[pdt_index];
@@ -159,17 +159,17 @@ static void map_page_table(uint64_t physical_address, uint64_t virtual_address, 
 
     PageMapLevel4Entry* pml4_entry = &pml4[pml4_index];
     if ((*pml4_entry & PRESENT) == 0)
-        pml4_entry_init(pml4_entry, flags & ~SIZED_PAGE | READ_WRITE | USER_SUPERVISOR, xd);
+        pml4_entry_init(pml4_entry, flags & ~SIZED_PAGE & ~PAT_SIZED | READ_WRITE | USER_SUPERVISOR, xd);
     
     PageDirectoryPointerTableEntry* pdpt_table = (PageDirectoryPointerTableEntry *)(get_entry_base(*pml4_entry, PML4));
     PageDirectoryPointerTableEntry* pdpt_entry = &pdpt_table[pdpt_index];
     if(PAGE_TABLE_PRESENT(*pdpt_entry) == 0)
-        pdpt_entry_init(pdpt_entry, flags & ~SIZED_PAGE | READ_WRITE | USER_SUPERVISOR, xd);
+        pdpt_entry_init(pdpt_entry, flags & ~SIZED_PAGE & ~PAT_SIZED | READ_WRITE | USER_SUPERVISOR, xd);
     
     PageDirectoryEntry* pdt_table = (PageDirectoryEntry*)get_entry_base(*pdpt_entry, PDPT);
     PageDirectoryEntry* pdt_entry = &pdt_table[pdt_index];
     if(PAGE_TABLE_PAGE_SIZE(*pdt_entry) == 0)
-        pdt_entry_init(pdt_entry, flags & ~SIZED_PAGE | READ_WRITE | USER_SUPERVISOR, xd);
+        pdt_entry_init(pdt_entry, flags & ~SIZED_PAGE & ~PAT_SIZED | READ_WRITE | USER_SUPERVISOR, xd);
 
     PageTableEntry* pt = (PageTableEntry*)get_entry_base(*pdt_entry, PT);
     PageTableEntry* pt_entry = &pt[pt_index];

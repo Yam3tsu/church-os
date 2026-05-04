@@ -30,6 +30,9 @@ typedef char                        int8_t;
 extern void panic(char* s);
 extern void loop();
 
+extern void write_msr(uint32_t msr, uint64_t value);
+extern uint64_t read_msr(uint32_t msr);
+
 __attribute__((section(".boot_text.globals.outb")))
 static inline void outb(uint16_t port, uint8_t value){
     __asm__ volatile(
@@ -78,5 +81,7 @@ __attribute__((section(".boot_text.globals.io_wait")))
 static inline void io_wait(){
     outb(0x80, 0x0);
 }
+
+
 
 #endif

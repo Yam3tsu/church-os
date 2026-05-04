@@ -15,8 +15,12 @@ void init_graphic(){
     graphic_width = vga_mode_information->width;
     graphic_heigth = vga_mode_information->heigth;
 
-    map_page((uint64_t)graphic_physical_buffer, GRAPHIC_BUFFER_ADDRESS, MEDIUM, PRESENT | READ_WRITE | GLOBAL | SIZED_PAGE | USER_SUPERVISOR, 0x0);
-    map_page((uint64_t)graphic_physical_buffer + MEDIUM, GRAPHIC_BUFFER_ADDRESS + MEDIUM, MEDIUM, PRESENT | READ_WRITE | GLOBAL | SIZED_PAGE | USER_SUPERVISOR, 0x0);
+    uint64_t pat = read_msr(PAT_REGISTER);
+    pat = (pat & ~0xff00000000) | (1ULL << 32);
+    write_msr(PAT_REGISTER, pat);
+
+    map_page((uint64_t)graphic_physical_buffer, GRAPHIC_BUFFER_ADDRESS, MEDIUM, PRESENT | READ_WRITE | GLOBAL | SIZED_PAGE | USER_SUPERVISOR | PAT_SIZED, 0x0);
+    map_page((uint64_t)graphic_physical_buffer + MEDIUM, GRAPHIC_BUFFER_ADDRESS + MEDIUM, MEDIUM, PRESENT | READ_WRITE | GLOBAL | SIZED_PAGE | USER_SUPERVISOR | PAT_SIZED, 0x0);
 }
 
 void put_pixel(uint32_t rgb, uint32_t x, uint32_t y){

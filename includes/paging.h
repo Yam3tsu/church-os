@@ -40,6 +40,8 @@
 #define VIRT_TO_PHYS(virtual_address) ((virtual_address) - 0xffffffff80000000)
 #define PHYS_TO_VIRT(physical_address) ((physical_address) + 0xffffffff80000000)
 
+#define PAT_REGISTER 0x277
+
 typedef enum PAGE_SIZE{
 
     SMALL = 0x1000,        // 0x1000       4 KB

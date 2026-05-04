@@ -64,19 +64,6 @@ static void load_kernel(){
     uint64_t boot_size = (uint64_t)&_boot_end - (uint64_t)&_boot_start;
     uint64_t boot_sectors = boot_size / 512;
     uint64_t kernel_sectors = (kernel_size / 512) + (kernel_size % 512 ? 1 : 0);
-
-    uint8_t digits[30];
-    uint64_t to_print = (uint64_t)kernel_sectors;
-    int i;
-    for (i = 0;i < 30;i++){
-        digits[i] = to_print % 10;
-        to_print /= 10;
-        if (to_print == 0)  break;
-    }
-    for(int j = i;j >= 0;j--)
-        putc(digits[j] + '0');
-
-    putc('\n');
     pata_read(10 + boot_sectors, kernel_sectors, &_kernel_start);
 }
 
