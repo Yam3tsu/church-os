@@ -107,7 +107,7 @@ static inline char is_valid_vaddress(uint64_t virtual_address){
 static void map_page_directory_pointer(uint64_t physical_address, uint64_t virtual_address, PAGE_FLAGS flags, char xd){
     assert(is_valid_vaddress(virtual_address));
     assert((virtual_address & LARGE_MASK) == 0 && (physical_address & LARGE_MASK) == 0 && flags & SIZED_PAGE);
-
+    
     uint16_t pml4_index = PLM4_INDEX(virtual_address);
     uint16_t pdpt_index = PDPT_INDEX(virtual_address);
 

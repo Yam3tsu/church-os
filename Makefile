@@ -3,7 +3,7 @@ KERNEL := church_os
 
 CC := gcc
 CFLAGS32 := -m32 -ffreestanding -fno-pie -Iincludes -c
-CFLAGS64 := -m64 -mcmodel=kernel -ffreestanding -fno-pie -Iincludes -c
+CFLAGS64 := -m64 -mno-red-zone -O2 -mcmodel=kernel -ffreestanding -fno-pie -Iincludes -c
 
 OBJ16 := real_mode/loader.o
 
@@ -12,7 +12,7 @@ OBJ32 := protected_mode/protected.o protected_mode/io.o protected_mode/paging.o 
 
 OBJ64 := long_mode/long.o long_mode/io.o long_mode/globals.o long_mode/summon.o long_mode/string.o \
 		 long_mode/paging.o long_mode/interrupts.o long_mode/interrupt_stabs.o long_mode/keyboard_handler.o \
-		 long_mode/graphics.o
+		 long_mode/graphics.o long_mode/pata.o
 
 
 all: $(KERNEL)

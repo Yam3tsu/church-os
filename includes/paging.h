@@ -57,7 +57,8 @@ typedef enum PAGE_FLAGS{
     ACCESSED = 1 << 5,
     DIRTY = 1 << 6,
     SIZED_PAGE = 1 << 7,
-    GLOBAL = 1 << 8
+    GLOBAL = 1 << 8,
+    PAT_SIZED = 1 << 12
 } PAGE_FLAGS;
 
 typedef enum PAGE_TABLE_LEVEL{

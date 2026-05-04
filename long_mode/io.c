@@ -6,7 +6,7 @@ static inline void print_nibble(uint8_t nibble){
     else
         putc(nibble + ('A' - 0xA));
 }
-
+__attribute__((section(".boot_text.io.putc")))
 void putc(char c){
     __asm__ volatile(
         "outb %0, %1"

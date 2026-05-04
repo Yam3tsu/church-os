@@ -48,8 +48,12 @@ typedef struct __attribute__((packed)) vga_mode_information{
 extern vga_mode_information_t* vga_mode_information;
 extern uint16_t graphic_pitch;
 extern uint32_t* graphic_buffer;
+extern uint16_t graphic_width;
+extern uint16_t graphic_heigth;
+
 
 extern void init_graphic();
 extern void put_pixel(uint32_t rgb, uint32_t x, uint32_t y);
+extern void put_block(uint32_t rgb, uint32_t x, uint32_t y, uint32_t width, uint32_t heigth);
 
 #endif

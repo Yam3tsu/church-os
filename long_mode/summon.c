@@ -3,8 +3,13 @@
 
 __attribute__((aligned(0x1000))) char heap[HEAP_SIZE] = {0};
 heap_daemon_t deamon_cache[0x100] = {0};
-char* wildernes = (char*)heap + DAEMON_HEADER_SIZE;
-char* heap_end = &heap[HEAP_SIZE - 1];
+char* wildernes = 0;
+char* heap_end = 0;
+
+void init_summon(){
+    wildernes = (char*)heap + DAEMON_HEADER_SIZE;
+    heap_end = &heap[HEAP_SIZE - 1];
+}
 
 static void* summon_from_wilderness(uint32_t size){
     heap_daemon_t* result = (heap_daemon_t*)wildernes;

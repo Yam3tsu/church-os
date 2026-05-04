@@ -228,7 +228,7 @@ keyboard_extended_scancode_t keyboard_extended_scancode[] = {
 char extended = false;
 
 void handle_keyboard(){
-    uint8_t raw_scancode = in(KEYBOARD_PORT);
+    uint8_t raw_scancode = inb(KEYBOARD_PORT);
     uint8_t scancode = raw_scancode & 0x7f;
     char pressed = (raw_scancode >> 7) ? false : true;
 

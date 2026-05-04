@@ -9,6 +9,8 @@ org 0x7c00
 
 %include "real_mode/sectors.inc"
 
+%define LONG_SECTORS 50
+
 _start:
     mov sp, STACK
 

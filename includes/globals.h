@@ -30,7 +30,8 @@ typedef char                        int8_t;
 extern void panic(char* s);
 extern void loop();
 
-static inline void out(uint16_t port, uint8_t value){
+__attribute__((section(".boot_text.globals.outb")))
+static inline void outb(uint16_t port, uint8_t value){
     __asm__ volatile(
         "outb %b0, %w1"
         :
@@ -39,7 +40,8 @@ static inline void out(uint16_t port, uint8_t value){
     );
 }
 
-static inline uint8_t in(uint16_t port){
+__attribute__((section(".boot_text.globals.inb")))
+static inline uint8_t inb(uint16_t port){
     uint8_t result;
     __asm__ volatile (
         "inb %w1, %b0"
@@ -50,8 +52,31 @@ static inline uint8_t in(uint16_t port){
     return result;
 }
 
+__attribute__((section(".boot_text.globals.outw")))
+static inline void outw(uint16_t port, uint16_t value){
+    __asm__ volatile(
+        "outw %w0, %w1"
+        :
+        : "a"(value), "Nd"(port)
+        : "memory"
+    );
+}
+
+__attribute__((section(".boot_text.globals.inw")))
+static inline uint16_t inw(uint16_t port){
+    uint16_t result;
+    __asm__ volatile (
+        "inw %w1, %w0"
+        : "=a"(result)
+        : "Nd"(port)
+        : "memory"
+    );
+    return result;
+}
+
+__attribute__((section(".boot_text.globals.io_wait")))
 static inline void io_wait(){
-    out(0x80, 0x0);
+    outb(0x80, 0x0);
 }
 
 #endif

@@ -34,13 +34,13 @@ void interrupt_handler(interrupt_frame_t* interrupt_frame){
     }
 
     if (int_number >= PIC_MASTER_OFFSET && int_number <= (PIC_MASTER_OFFSET + 8)){
-        out(MASTER_COMMAND, PIC_EOI);
+        outb(MASTER_COMMAND, PIC_EOI);
         return;
     }
     if (int_number >= PIC_SLAVE_OFFSET && int_number <= (PIC_SLAVE_OFFSET + 8))
     {
-        out(SLAVE_COMMAND, PIC_EOI);
-        out(MASTER_COMMAND, PIC_EOI);
+        outb(SLAVE_COMMAND, PIC_EOI);
+        outb(MASTER_COMMAND, PIC_EOI);
     }
 
 }
@@ -59,18 +59,18 @@ void init_idt(){
 }
 
 void pic_remap(uint8_t offset_1, uint8_t offset_2){
-    out(MASTER_COMMAND, PIC_INIT);
-    out(SLAVE_COMMAND, PIC_INIT);
+    outb(MASTER_COMMAND, PIC_INIT);
+    outb(SLAVE_COMMAND, PIC_INIT);
     
-    out(MASTER_DATA, offset_1);
-    out(SLAVE_DATA, offset_2);
+    outb(MASTER_DATA, offset_1);
+    outb(SLAVE_DATA, offset_2);
 
-    out(MASTER_DATA, 1 << CASCADE_IRQ);
-    out(SLAVE_DATA, CASCADE_IRQ);
+    outb(MASTER_DATA, 1 << CASCADE_IRQ);
+    outb(SLAVE_DATA, CASCADE_IRQ);
 
-    out(MASTER_DATA, PIC_MODE_8086);
-    out(SLAVE_DATA, PIC_MODE_8086);
+    outb(MASTER_DATA, PIC_MODE_8086);
+    outb(SLAVE_DATA, PIC_MODE_8086);
 
-    out(MASTER_DATA, 0x0);
-    out(SLAVE_DATA, 0x0);
+    outb(MASTER_DATA, 0x0);
+    outb(SLAVE_DATA, 0x0);
 }
