@@ -13,9 +13,10 @@ void interrupt_handler(interrupt_frame_t* interrupt_frame){
     switch (int_number)
     {
     
-    case INTERRUPT_KEYBOARD:
+    case INTERRUPT_KEYBOARD:{
         handle_keyboard();
         break;
+    }
 
     case INTERRUPT_TIMER:
         break;
@@ -26,6 +27,10 @@ void interrupt_handler(interrupt_frame_t* interrupt_frame){
         page_faulted = true;
 
         break;
+    }
+    
+    case INTERRUPT_IDE_ATA:{
+        return;
     }
 
     default:

@@ -24,12 +24,19 @@ SECTIONS
     }
 
     .rodata : {*(.rodata)}
-    .data : {*(.data)}
+    .data : {
+        *(.data)
+        . = ALIGN(512);
+    }
     _kernel_end = .;
-    .bss : {*(.bss)}
-    
-    .boot_bss : {
+
+    .stack (NOLOAD) : {*(.stack)}
+
+    _bss_start = .;
+    .bss (NOLOAD) : {*(.bss)}
+
+    .boot_bss (NOLOAD) : {
         *(.boot_bss.*)
     }
-    . = ALIGN(512);
+    _bss_end = .;
 }

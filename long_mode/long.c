@@ -1,15 +1,20 @@
 #include <io.h>
 #include <globals.h>
 #include <paging.h>
+#include <string.h>
 #include "interrupts.h"
 #include "graphics.h"
 #include "pata.h"
 #include "summon.h"
+#include "background.h"
 
 #define STACK_SIZE 0x8000
 
-__attribute__((section(".boot_bss.stack")))
+__attribute__((section(".stack")))
 __attribute__((aligned(16))) char stack[STACK_SIZE];
+
+extern uint8_t _bss_start;
+extern uint8_t _bss_end;
 
 struct __attribute__((packed)) gdt_descriptor {
     uint16_t limit;
@@ -68,6 +73,8 @@ int main(){
     struct gdt_descriptor gdtr;
     load_kernel();
 
+    memset(&_bss_start, 0x0, (uint64_t)&_bss_end - (uint64_t)&_bss_start);
+
     init_extended_computing();
     init_summon();
     /* Initialize and load long mode pml4 */
@@ -95,12 +102,16 @@ int main(){
     );
 
     uint64_t boot_size = (uint64_t)&_boot_end - (uint64_t)&_boot_start;
-    printf("Boot sectors: %d\n", (boot_size / 512) + ((boot_size % 512) ? 1 : 0)  );
+    uint64_t kernel_size = (uint64_t)&_kernel_end - (uint64_t)&_kernel_start;
+    printf("Boot size: %d\nBoot sectors: %d\n", boot_size, (boot_size / 512) );
+    printf("Kernel size: %d\nKernel sectors: %d\n", kernel_size, kernel_last_sector);
 
     init_graphic();
     printf("Resolution: %dx%d\n", graphic_width, graphic_heigth);
 
-    put_block(0x00FF0000, 0, 0, graphic_width / 2, graphic_heigth);
-    put_block(0x000000FF, graphic_width / 2, 0, graphic_width / 2, graphic_heigth);
+    load_default_background();
+    printf("Background address: %p\n", background);
+    render_background();
+
     text_editor();
 }

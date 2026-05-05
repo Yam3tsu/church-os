@@ -12,13 +12,14 @@ OBJ32 := protected_mode/protected.o protected_mode/io.o protected_mode/paging.o 
 
 OBJ64 := long_mode/long.o long_mode/io.o long_mode/globals.o long_mode/summon.o long_mode/string.o \
 		 long_mode/paging.o long_mode/interrupts.o long_mode/interrupt_stabs.o long_mode/keyboard_handler.o \
-		 long_mode/graphics.o long_mode/pata.o
+		 long_mode/graphics.o long_mode/pata.o long_mode/background.o
 
 
 all: $(KERNEL)
 
 $(KERNEL): real_mode/loader.bin protected_mode/kernel32.bin long_mode/kernel64.bin
-	@cat real_mode/loader.bin protected_mode/kernel32.bin long_mode/kernel64.bin > $(KERNEL)
+	@cat real_mode/loader.bin protected_mode/kernel32.bin long_mode/kernel64.bin \
+		 backgrounds/church_os_background_resolved.bmp > $(KERNEL)
 
 #
 #	REAL MODE
@@ -27,8 +28,7 @@ $(KERNEL): real_mode/loader.bin protected_mode/kernel32.bin long_mode/kernel64.b
 real_mode/sectors.inc: protected_mode/kernel32.bin long_mode/kernel64.bin
 	@PSIZE=$$(stat -c%s protected_mode/kernel32.bin); \
 	PSECTORS=$$(($$PSIZE / 512 + ($$PSIZE % 512 > 0))); \
-	LSIZE=$$(stat -c%s long_mode/kernel64.bin); \
-	LSECTORS=$$(($$LSIZE / 512 + ($$LSIZE % 512 > 0))); \
+	LSECTORS=2; \
 	echo "PROTECTED_SECTORS equ $$PSECTORS" > $@; \
 	echo "LONG_SECTORS equ $$LSECTORS" >> $@
 
